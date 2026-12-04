@@ -1,5 +1,8 @@
 # inbox
 
+- review: source/authors.json
+- review: source/song-types.json
+
 - contents - note icon -> play button
 
 - keep song GA attribute?
