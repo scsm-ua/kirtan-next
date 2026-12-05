@@ -1,9 +1,9 @@
 # inbox
 
-- review: source/authors.json
-- review: source/song-types.json
 
 - contents - note icon -> play button
+
+- review all singers seltctor UI
 
 - keep song GA attribute?
 - subtitle shown for hidden text

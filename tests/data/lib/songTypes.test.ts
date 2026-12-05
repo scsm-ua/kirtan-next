@@ -6,7 +6,8 @@ import songTypes from '@/source/song-types.json';
 import { getBookIds, getSongItems } from '@/tests/helpers/books';
 
 const TYPES = Object.keys(songTypes) as Array<keyof typeof songTypes>;
-const listed = TYPES.flatMap((type) => songTypes[type]);
+const slugsOf = (type: keyof typeof songTypes) => Object.keys(songTypes[type]);
+const listed = TYPES.flatMap(slugsOf);
 const songSlugs = new Set(getBookIds().flatMap((bookId) => getSongItems(bookId).map((item) => item.id)));
 
 describe('source/song-types.json', () => {
@@ -17,6 +18,12 @@ describe('source/song-types.json', () => {
 
   it('lists a song once', () => {
     expect(listed.filter((slug, i) => listed.indexOf(slug) !== i)).toEqual([]);
+  });
+
+  it('has a title for every song', () => {
+    const songs = TYPES.flatMap((type) => Object.entries<{ title: string }>(songTypes[type]));
+
+    expect(songs.filter(([, song]) => !song.title.trim()).map(([slug]) => slug)).toEqual([]);
   });
 
   it.each(TYPES)('has the words of the description for "%s" in every language', (type) => {
@@ -31,7 +38,7 @@ describe('source/song-types.json', () => {
 
 describe('getSongType', () => {
   it.each(TYPES)('gives "%s" to the songs listed under it', (type) => {
-    expect(songTypes[type].map(getSongType)).toEqual(songTypes[type].map(() => type));
+    expect(slugsOf(type).map(getSongType)).toEqual(slugsOf(type).map(() => type));
   });
 
   it('gives "song" to every other song', () => {

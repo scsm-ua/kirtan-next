@@ -112,7 +112,10 @@ registries branches on `ITEM_TYPE`.
   - **Type of a song** (`lib/songTypes.ts`): `source/song-types.json` lists, by
     type, the slugs of the items that are not songs (today `pranam-mantra`: the
     praṇām mantras to the teachers; `prayer`: the other Vandanā prayers, the
-    Hare Kṛṣṇa mahāmantra and the Pañcha Tattva mantra). A slug is the same in every book, so one
+    Hare Kṛṣṇa mahāmantra and the Pañcha Tattva mantra). Each type is an object
+    `slug → { title }`; the title is only a note for the reader (from the `en`
+    book, or the first book in site order that has the song) and the code does
+    not use it. A slug is the same in every book, so one
     file covers all books; a slug that is not listed is a `song`. The type
     chooses the word of the description (`META_DESCRIPTION.SONG` / `SONG_BY`,
     `PRANAM_MANTRA` / `PRANAM_MANTRA_BY`, `PRAYER` / `PRAYER_BY`). A new type: add its list to the

@@ -284,7 +284,7 @@ describe('getSongMeta', () => {
   );
 
   it('describes a song by the type `source/song-types.json` gives its slug', async () => {
-    const [slug] = songTypes['pranam-mantra'];
+    const [slug] = Object.keys(songTypes['pranam-mantra']);
     const bookId = getBookIds().find((id) => hasSong(id, slug));
     const meta = await getSongMeta(await songHandler.load(slug, bookId), { bookId, slug });
 
