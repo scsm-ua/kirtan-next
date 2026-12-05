@@ -58,7 +58,7 @@ The main book list shows regular books and the current book first, even when the
 }
 ```
 
-One entry is one person; a book that writes a person in two ways has two pairs there. Run the script after a songbook adds, removes or respells an author:
+One entry is one person, and a book spells a person in one way: an entry has at most one pair per book. `pnpm run validation` fails on a second name of one author in a book (the script adds such a pair when a book writes a person in two ways) — fix the name in the songbook. Run the script after a songbook adds, removes or respells an author:
 
 ```sh
 pnpm run install:post-fetch       # the script reads source/books/

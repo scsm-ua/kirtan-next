@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import AuthorList, { getAuthorRows } from '@/components/authors/AuthorList';
+import AuthorList from '@/components/authors/AuthorList';
 import { getBookAuthors } from '@/lib/authors';
 import { translate } from '@/other/i18n';
 import { getAuthorPath } from '@/other/paths';
@@ -47,7 +47,7 @@ describe.each(bookIds)('AuthorList of %s', (bookId) => {
         .sort(byHref)
     );
     // In the order of the page data.
-    expect(rows.map((row) => row.name)).toEqual(getAuthorRows(authors.get(bookId)).map((row) => row.name));
+    expect(rows.map((row) => row.name)).toEqual(authors.get(bookId).map((group) => group.name));
   });
 
   it('says what the number is in its tooltip, and has the chevron of the contents', () => {
@@ -72,7 +72,9 @@ describe.each(bookIds)('AuthorList of %s', (bookId) => {
 });
 
 describe('cases the rules above rely on', () => {
-  it('a real book spells one author in two ways: two groups, one row', () => {
-    expect(bookIds.some((bookId) => getAuthorRows(authors.get(bookId)).length < authors.get(bookId).length)).toBe(true);
+  it.each(bookIds)('%s spells an author in one way: one group per author', (bookId) => {
+    const ids = authors.get(bookId).map(({ authorId }) => authorId);
+
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   });
 });

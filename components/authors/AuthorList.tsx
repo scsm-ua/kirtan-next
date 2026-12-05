@@ -12,36 +12,16 @@ type Props = {
   authors: Array<TContentGroup>;
 };
 
-/**/
-type TRow = { authorId: string; count: number; name: string };
-
-/**
- * A row per author page. A book may spell one author in two ways: two groups
- * with one `authorId`. They are one row, under the spelling that comes first
- * (the one with more songs), with the songs of both, as on the author page.
- */
-export function getAuthorRows(authors: Array<TContentGroup>): Array<TRow> {
-  const rows = new Map<string, TRow>();
-
-  for (const { authorId, items, name } of authors) {
-    const row = rows.get(authorId);
-
-    if (row) row.count += items.length;
-    else rows.set(authorId, { authorId, count: items.length, name });
-  }
-
-  return [...rows.values()];
-}
-
 /**
  * Authors of the book, with the look of the rows of the contents
  * (`ContentItem`): the name, the number of songs where the contents have the
- * page number, and a chevron. A row opens the page of the author.
+ * page number, and a chevron. A row opens the page of the author. A book
+ * spells an author in one way, so a group is an author: one row.
  */
 function AuthorList({ authors, bookId }: Props) {
   return (
     <ul className="AuthorList">
-      {getAuthorRows(authors).map(({ authorId, count, name }) => (
+      {authors.map(({ authorId, items, name }) => (
         <li className="ContentItem" key={authorId}>
           <a className="ContentItem__link" href={getAuthorPath(bookId, authorId)}>
             <div className="ContentItem__box">
@@ -49,7 +29,7 @@ function AuthorList({ authors, bookId }: Props) {
 
               <div className="ContentItem__info">
                 <span className="ContentItem__page" title={translate(bookId, 'BOOK_LIST_PAGE.SONG_COUNT')}>
-                  {count}
+                  {items.length}
                 </span>
               </div>
             </div>

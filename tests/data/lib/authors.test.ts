@@ -57,6 +57,14 @@ describe('source/authors.json', () => {
     expect(unused).toEqual([]);
   });
 
+  it('has one name of an author per book: a book spells an author in one way', () => {
+    const twice = PAIRS.filter(
+      (pair) => PAIRS.filter((other) => other.id === pair.id && other.bookId === pair.bookId).length > 1
+    );
+
+    expect(twice).toEqual([]);
+  });
+
   it('has no author without names', () => {
     expect(Object.keys(MAP).filter((id) => !MAP[id].length)).toEqual([]);
   });
@@ -92,7 +100,7 @@ describe.each(WITH_PAGES)('getBookAuthors of %s', (bookId) => {
     expect(authors.map((author) => author.id).sort()).toEqual([...ids].sort());
   });
 
-  it('gives an author the songs of every spelling the book uses, sorted by the first line', () => {
+  it('gives an author the songs of their group of the book, sorted by the first line', () => {
     const line = (item: TItem) => item.aliasName || item.title;
 
     for (const author of authors) {
@@ -105,12 +113,10 @@ describe.each(WITH_PAGES)('getBookAuthors of %s', (bookId) => {
     }
   });
 
-  it('names an author by the spelling with the most songs', () => {
-    for (const author of authors) {
-      const [biggest] = groups.filter((group) => findId(bookId, group.name) === author.id);
+  it('names an author as the book does, in the order of the book', () => {
+    const named = groups.filter((group) => findId(bookId, group.name));
 
-      expect(author.name, author.id).toBe(biggest.name);
-    }
+    expect(authors.map((author) => author.name)).toEqual(named.map((group) => group.name));
   });
 
   it('puts the authors with more songs first', () => {
@@ -131,21 +137,6 @@ describe.each(WITH_PAGES)('getBookAuthors of %s', (bookId) => {
 describe('books and authors', () => {
   it.each(WITHOUT_PAGES)('gives no authors for %s, a book without author pages', (bookId) => {
     expect(getBookAuthors(bookId)).toEqual([]);
-  });
-
-  it('joins the spellings of one person in a book into one author', () => {
-    const twice = PAIRS.filter(
-      (pair) => PAIRS.filter((other) => other.id === pair.id && other.bookId === pair.bookId).length > 1
-    );
-
-    for (const { id, bookId } of twice) {
-      const sizes = getNamedGroups(bookId)
-        .filter((group) => findId(bookId, group.name) === id)
-        .map((group) => group.items.length);
-
-      expect(sizes.length, `${bookId}/${id}`).toBeGreaterThan(1);
-      expect(getBookAuthor(bookId, id)?.items.length, `${bookId}/${id}`).toBe(sizes.reduce((a, b) => a + b));
-    }
   });
 
   it('lists the books of an author in site order', () => {

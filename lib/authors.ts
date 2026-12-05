@@ -4,8 +4,7 @@ import path from 'path';
 import { getBookIdList, hasAuthorPages } from '@/lib/books';
 import { getAuthorsByBookId } from '@/lib/contents';
 import { FILES, PATH } from '@/other/constants';
-import { compareFirstLines } from '@/scripts/compareHelpers';
-import type { TAuthor, TContentItem } from '@/types/common';
+import type { TAuthor } from '@/types/common';
 
 /**
  * Authors with an id. A book knows an author only by a name, written its own
@@ -54,32 +53,20 @@ export function getAuthorId(bookId: string, name: string): string | undefined {
 
 /**
  * The authors of a book that have a page, in the order of its `authors.json`:
- * more songs first, then by name. Two spellings of one person are one author
- * under the spelling with more songs; songs without an author belong to nobody.
+ * more songs first, then by name. A book spells an author in one way (the
+ * validation of `source/authors.json` makes sure of it), so a group of the
+ * file is an author; songs without an author belong to nobody.
  */
 export function getBookAuthors(bookId: string): Array<TAuthor> {
-  const authors = new Map<string, TAuthor>();
+  const authors: Array<TAuthor> = [];
 
-  for (const group of getAuthorsByBookId(bookId)) {
-    const id = group.name && getAuthorId(bookId, group.name);
-    if (!id || !group.name) continue;
+  for (const { items, name } of getAuthorsByBookId(bookId)) {
+    const id = name && getAuthorId(bookId, name);
 
-    const known = authors.get(id);
-
-    if (known) {
-      known.items = [...known.items, ...group.items].sort(byFirstLine);
-    } else {
-      authors.set(id, { id, items: group.items, name: group.name });
-    }
+    if (id) authors.push({ id, items, name });
   }
 
-  // Stable: only an author with two spellings can move.
-  return [...authors.values()].sort((a, b) => b.items.length - a.items.length);
-}
-
-/** As `scripts/createAuthors.js` sorts the songs of a group. */
-function byFirstLine(a: TContentItem, b: TContentItem): number {
-  return compareFirstLines(a.aliasName || a.title, b.aliasName || b.title);
+  return authors;
 }
 
 /**/

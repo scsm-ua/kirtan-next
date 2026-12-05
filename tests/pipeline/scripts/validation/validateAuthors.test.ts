@@ -30,11 +30,20 @@ describe('validateAuthors', () => {
     expect(process.exit).not.toHaveBeenCalled();
   });
 
-  it('accepts an empty file, and two names of one book for one author', () => {
+  it('accepts an empty file, and one name of an author in every book', () => {
     validateAuthors(['en', 'ru'], {});
-    validateAuthors(['en', 'ru'], { ...AUTHORS, kalidas: [{ en: 'Kālidās' }, { en: 'Kalidas' }] });
+    validateAuthors(['en', 'ru'], { ...AUTHORS, kalidas: [{ en: 'Kālidās' }, { ru: 'Kālidās' }] });
 
     expect(process.exit).not.toHaveBeenCalled();
+  });
+
+  it('rejects two names of one book for one author, and says which', () => {
+    expectFailure({ ...AUTHORS, kalidas: [{ en: 'Kālidās' }, { ru: 'Ка̄лида̄с' }, { en: 'Kalidas' }] });
+    expect(console.error).toHaveBeenCalledWith([{ slug: 'kalidas', bookId: 'en', names: ['Kālidās', 'Kalidas'] }]);
+  });
+
+  it('rejects the same name of one book twice for one author', () => {
+    expectFailure({ kalidas: [{ en: 'Kālidās' }, { en: 'Kālidās' }] });
   });
 
   it.each(['Srila-Rupa', 'srila_rupa', 'рупа', 'srila--rupa', '-rupa', ''])(

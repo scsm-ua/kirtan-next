@@ -3,6 +3,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   getBookDescriptionById,
   getBookIdList,
+  getFirstBookId,
   getBookIdParamList,
   getBooksMap,
   getCanonicalBookId,
@@ -30,6 +31,8 @@ describe('lib/books', () => {
   it('lists the book ids in the order of the file', () => {
     expect(getBookIdList()).toEqual(bookIds);
     expect(getBookIdParamList()).toEqual(bookIds.map((bookId) => ({ bookId })));
+    // The book of the root page `/`.
+    expect(getFirstBookId()).toBe(bookIds[0]);
   });
 
   it('returns the description of a book, or nothing for an unknown id', () => {

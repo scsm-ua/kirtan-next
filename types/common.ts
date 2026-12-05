@@ -14,8 +14,8 @@ export type TContentGroup = {
 };
 
 /**
- * An author of a book: one person, with the songs under every spelling the
- * book uses for the name. See `lib/authors.ts`.
+ * An author of a book: one person with their songs. A book spells an author
+ * in one way. See `lib/authors.ts`.
  */
 export type TAuthor = {
   id: string;   // Slug of `source/authors.json`: the same in every book.
