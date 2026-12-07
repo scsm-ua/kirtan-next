@@ -1,6 +1,6 @@
-# player contents
-
 # inbox
+
+- cache info: reaplace texts to pages (first row)
 
 - https://kirtan.site/es/chaudda-shiata-sata-shiake-masa-je-phalgun/
   - do not make translation dark grey, when word by word is hidden
