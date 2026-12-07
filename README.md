@@ -11,7 +11,7 @@ Deliver a better and more future-proof user experience with a modern front-end s
 Follows the standard Next.js layout (App Router). The additions are:
 
 - `./source` — inputs consumed by the build pipeline. Two files are committed as the source of truth:
-  - `songbooks.json` — `slug → git repo URL` map of songbook packages. A value can also be an object with a `repository` URL plus per-book settings (e.g. `shortcuts`, `audio.filter.by_title` — person ids; only audio tracks with these titles are kept for the book). Settings are merged into the book info at build time and override matching package fields; other package fields are retained. `is_legacy` marks books for the app's “other” list and can include `show_micro_thumbnail_on_main` to show that book's cover in the root-page “other” button. `canonical_to: "<bookId>"` is for an older print of another book: a song page of this book names the page with the same slug in that book as its canonical URL (and leaves the sitemap) when that book has the song; the named book must exist, be visible and have no `canonical_to` itself. `hidden` books are `noindex` everywhere. `no_authors_page: true` is for a book whose author lines are not names of authors: the book gets no author pages and no all-authors page, and is left out of `authors.json` (below). The key order of this file is the book order on the site (`sort_order` from the package is ignored).
+  - `songbooks.json` — `slug → git repo URL` map of songbook packages. A value can also be an object with a `repository` URL plus per-book settings (e.g. `shortcuts`, `audio.filter.by_title` — person ids; only audio tracks with these titles are kept for the book). Settings are merged into the book info at build time and override matching package fields; other package fields are retained. `is_legacy` marks books for the app's “other” list and can include `show_micro_thumbnail_on_main` to show that book's cover in the root-page “other” button. `canonical_to: "<bookId>"` is for an older print of another book: a song page of this book names the page with the same slug in that book as its canonical URL (and leaves the sitemap) when that book has the song; the named book must exist, be visible and have no `canonical_to` itself. `hidden` books are `noindex` everywhere. `locale` is the language and territory of the book (`en-GB`, `pt-BR`); it gives the `og:locale` of its pages (`en_GB`), and a book without it gets its short language there (`en`). The `lang` attribute, hreflang and JSON-LD use the short language of the book id. `no_authors_page: true` is for a book whose author lines are not names of authors: the book gets no author pages and no all-authors page, and is left out of `authors.json` (below). The key order of this file is the book order on the site (`sort_order` from the package is ignored).
   - `resources.json` — `slug → git repo URL` for the shared resources package (audio metadata, persons).
   - `translations.json` — site i18n strings.
   - `song-types.json` — slugs of the song items that are not songs, by type (today `pranam-mantra` and `prayer`). Each type is `{ "<slug>": { "title": "<title>" } }`; the title is only a note for the reader (from the `en` book, or the first book in site order that has the song) and the code does not use it. Edited by hand; the same slug is the same item in every book. Used for the page description (`lib/songTypes.ts`).
@@ -249,7 +249,7 @@ NEXT_PUBLIC_SEARCH_API_KEY="SEARCH_API_KEY"
 
 ## Deployment (GitHub Actions)
 
-> For the initial GitHub Pages / secrets / token setup steps in the GitHub UI, see [PAGES-DEPLOY.md](PAGES-DEPLOY.md).
+> For the initial GitHub Pages / variables setup steps in the GitHub UI, see [PAGES-DEPLOY.md](PAGES-DEPLOY.md).
 
 The [.github/workflows/build_and_deploy.yml](.github/workflows/build_and_deploy.yml) workflow is triggered manually (`workflow_dispatch`) and does:
 
@@ -285,7 +285,6 @@ Managed under repo Settings → **Secrets and variables → Actions**.
 - `NEXT_PUBLIC_SEARCH_ACCOUNT_ID`
 - `NEXT_PUBLIC_SEARCH_API_KEY`
 
-**Repository secrets** (Secrets tab):
-- `GH_TOKEN` — a personal access token (or fine-grained token) with `contents: write` on this repo, used by the deploy action to push the built site to the `gh-pages` branch.
+**Secrets:** none. The deploy step pushes the built site to the `gh-pages` branch with the workflow's built-in `GITHUB_TOKEN`; the job grants it `contents: write` in `build_and_deploy.yml`. GitHub creates this token for each run, so there is nothing to set up and nothing that expires.
 
 > The `env/.env.*` files are **not** used by CI — the workflow injects env vars directly, so CI values are controlled entirely through the GitHub UI.

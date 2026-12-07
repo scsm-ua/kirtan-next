@@ -1,3 +1,25 @@
+v3.3.0
+6 December 2026
+  - Play buttons in song lists: on the contents, A–Z and author pages a song with audio has a small play button that starts its first recording; the page becomes the playlist.
+  - Songs without an author moved from the authors page to a page of their own (Shift+A).
+  - Contents and A–Z pages load faster: their data is about half the size; song pages and offline songbooks are smaller too.
+  - Page numbers in song lists are aligned in one column.
+  - Song rows no longer show a tooltip with the other name of the song.
+  - The last subtitle is hidden in verse-only mode.
+  - Internal: the first recording of a song is written to the songbook data; page data carries only what a page reads.
+_________________________________________________________
+
+v3.2.0
+5 December 2026
+  - Author pages: each author has a page with their songs, sorted by first line or by title; the author line on a song page links to it.
+  - Improved search engine visibility: better titles and descriptions, structured data for authors, songs and audio, updated sitemap and robots rules.
+  - Song text is shown at once, without a loading placeholder.
+  - Player bar labels and tooltips are in the language of the songbook.
+  - Songbook list loads faster: lighter cover images, covers below the first screen load on scroll.
+  - 404 page: has its own title and shows in the default language right away; no flash before a redirect from an old .html address.
+  - Internal: authors list (source/authors.json) and song types (source/song-types.json).
+_________________________________________________________
+
 v3.1.0
 25 November 2026
   - About button in the songbook list header: opens the songbook's About page, or the English one if the songbook has none.

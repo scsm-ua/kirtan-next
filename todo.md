@@ -1,13 +1,13 @@
 # inbox
 
+- cache info: reaplace texts to pages (first row)
 
-- contents - note icon -> play button
+- https://kirtan.site/es/chaudda-shiata-sata-shiake-masa-je-phalgun/
+  - do not make translation dark grey, when word by word is hidden
 
 - review all singers seltctor UI
 
 - keep song GA attribute?
-- subtitle shown for hidden text
-  - https://kirtan.site/en/vaishnava-thakura-dayara-sagara/
 
 # cache issues
 
@@ -58,10 +58,7 @@ learn mode
 
 ## SEO
 
-- use SEO skill
-- implement seo plan
-- contents (a-z) (non song page) - SEO
-  - all languages?
+- finish seo plan 2026-12-04_plan-seo-followup.md
 
 ## Songbook covers
 
@@ -72,6 +69,8 @@ learn mode
 
 # Songbooks MD
 
+- lastmod
+
 ## About
 
 - ru
@@ -81,9 +80,10 @@ learn mode
 
 ## songbook.json
 
-analyze: book language in songbook.json
-
+- or remove songbook.json? Keep only important attrs?
+- analyze: book language in songbook.json
 - review: todo-songbook-info.md
+- move songbook locale to songbook repository
 
 ## Fix index in all songbooks
 
