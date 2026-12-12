@@ -67,7 +67,7 @@ Terms (settings of `source/songbooks.json`):
 | `x-default` | The `en` entry of the same list (`withXDefault`); left out when there is none. Never the page itself by default | `getAlt.ts` |
 | Robots | `noindex, follow` for every page of a hidden book, for `/other/` (`noindex` option of `getPageMeta`). A page with a canonical elsewhere stays `index` | `getBookRobots(bookId, noindex?)` |
 | `robots.txt` | Disallows only `/*/search/`, `/data/`, `/shell/`. A hidden book is **not** disallowed: a crawler has to read its `noindex` | `app/robots.ts` |
-| Sitemap | Only indexable pages that are their own canonical: no hidden book, no `/other/`, no search, no song with a canonical elsewhere, no `(hidden)` contents item. Entries have only a URL | `app/sitemap.ts` + the `sitemap` flag of each route object |
+| Sitemap | Only indexable pages that are their own canonical: no hidden book, no `/other/`, no search, no song with a canonical elsewhere, no `(hidden)` contents item. An entry has its URL; a song or markdown page also has `lastmod`, when its file has `meta.lastmod` (`lastModified` of the `item` route object reads `lastmod` of the contents item). An item without the date and every index page have no `lastmod`, never the build date. No priority and no change frequency | `app/sitemap.ts` + the `sitemap` flag of each route object |
 
 A new kind of page that is not its own canonical, or is `noindex`, must also stay out of the sitemap: give its route object a `sitemap` function instead of `true` (as `item.tsx` does). `tests/build/pages.test.ts` and `tests/build/sitemap.test.ts` check all of this on the built HTML.
 

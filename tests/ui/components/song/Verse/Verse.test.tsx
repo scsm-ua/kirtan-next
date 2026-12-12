@@ -6,9 +6,9 @@ import Verse, { getSubtitlesWithVerses } from '@/components/song/Verse/Verse';
 import { isImageOnlyLine } from '@/components/song/Verse/VerseTranslation';
 import { processTranslationLines } from '@/other/utils';
 import { findSongPage } from '@/tests/helpers/pageData';
-import { VIEW_MODE } from '@/types/common';
+import { VIEW_MODE, WBW_MODE } from '@/types/common';
 
-import type { TViewMode } from '@/types/common';
+import type { TViewMode, TWbwMode } from '@/types/common';
 import type { TSong, TVerse } from '@/types/song';
 
 type TFound = { song: TSong; verse: TVerse };
@@ -19,7 +19,12 @@ async function findVerse(description: string, matches: (verse: TVerse, song: TSo
   return { song, verse: song.verses.find((v) => matches(v, song)) };
 }
 
-function renderVerse({ song, verse }: TFound, mode: TViewMode, length = song.verses.length) {
+function renderVerse(
+  { song, verse }: TFound,
+  mode: TViewMode,
+  length = song.verses.length,
+  wbwMode?: TWbwMode
+) {
   return render(
     <Verse
       subtitleHasVerses={getSubtitlesWithVerses(song.verses, song.meta)[song.verses.indexOf(verse)]}
@@ -29,6 +34,7 @@ function renderVerse({ song, verse }: TFound, mode: TViewMode, length = song.ver
       meta={song.meta}
       mode={mode}
       verse={verse}
+      wbwMode={wbwMode}
     />
   );
 }
@@ -51,6 +57,7 @@ let sectionSubtitle: TFound;
 let commentarySubtitle: TFound;
 let withImage: TFound;
 let unnumberedLight: TFound;
+let withWbw: TFound;
 
 beforeAll(async () => {
   plain = await findVerse(
@@ -76,6 +83,10 @@ beforeAll(async () => {
     'a verse with no number in a song with light inline verses',
     (v, s) => s.meta.styles?.verses?.inline?.bold === false && !v.number
   );
+  withWbw = await findVerse(
+    'a verse with word-by-word and a translation',
+    (v, s) => s.hasWbw && v.word_by_word?.length > 0 && hasTranslation(v) && !hasImageLine(v)
+  );
 });
 
 describe('Verse', () => {
@@ -94,6 +105,22 @@ describe('Verse', () => {
   it('shows the translation wide only in translation mode', () => {
     expect(renderVerse(plain, VIEW_MODE.TRANSLATION).container.querySelector('.VerseTranslation__paragraph--wide')).not.toBeNull();
     expect(renderVerse(plain, VIEW_MODE.ALL).container.querySelector('.VerseTranslation__paragraph--wide')).toBeNull();
+  });
+
+  it.each([
+    [WBW_MODE.CLASSICAL, true],
+    [WBW_MODE.INLINE, true],
+    [WBW_MODE.HIDE, false]
+  ])('with word-by-word mode "%s" makes the translation dark: %s', (wbwMode, dark) => {
+    const { container } = renderVerse(withWbw, VIEW_MODE.ALL, undefined, wbwMode);
+
+    expect(!!container.querySelector('.VerseTranslation__paragraph--dark')).toBe(dark);
+  });
+
+  it('does not make the translation dark in a song without word-by-word', () => {
+    const { container } = renderVerse(plain, VIEW_MODE.ALL, undefined, WBW_MODE.CLASSICAL);
+
+    expect(container.querySelector('.VerseTranslation__paragraph--dark')).toBeNull();
   });
 
   it('shows every text and translation line', () => {

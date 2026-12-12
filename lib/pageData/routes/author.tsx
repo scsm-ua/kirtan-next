@@ -1,10 +1,12 @@
 import { getBookAuthor, getBookAuthors } from '@/lib/authors';
 import { hasAuthorPages, pickBook } from '@/lib/books';
+import { pickItem } from '@/lib/contents';
 import { getAuthorPageMeta } from '@/other/metadata/getAuthorPageMeta';
 import LdJsonAuthor from '@/other/metadata/LdJsonAuthor';
 import { UNKNOWN_AUTHOR_ID } from '@/other/paths';
 import { ROUTE_KIND } from '@/other/router/routes';
 import { BOOK_KEYS } from '@/types/book';
+import { AUTHOR_ITEM_KEYS } from '@/types/common';
 
 import type { TServerRoute } from '@/lib/pageData/routes/types';
 
@@ -33,7 +35,11 @@ export const authorRoute: TServerRoute<'author'> = {
     if (!author) return null;
 
     return {
-      data: { author, book: pickBook(book, BOOK_KEYS.HEAD) },
+      data: {
+        // Only what the rows read, as in the contents and the a-z list.
+        author: { ...author, items: author.items.map((item) => pickItem(item, AUTHOR_ITEM_KEYS)) },
+        book: pickBook(book, BOOK_KEYS.HEAD)
+      },
       kind: ROUTE_KIND.AUTHOR
     };
   },

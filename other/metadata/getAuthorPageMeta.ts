@@ -10,7 +10,7 @@ import { getCapitalizedFirstLine } from '@/other/metadata/helpers/getSongPageTit
 import { listDescription, withDescription } from '@/other/metadata/helpers/listDescription';
 import { getAuthorPage, UNKNOWN_AUTHOR_ID } from '@/other/paths';
 import type { AuthorPageProps } from '@/types/book';
-import type { TAuthor, TContentItem } from '@/types/common';
+import type { TAuthorItem, TPageAuthor } from '@/types/common';
 
 /**
  * `<title>` of an author page.
@@ -22,7 +22,7 @@ import type { TAuthor, TContentItem } from '@/types/common';
  * primary book of the language. The site name is left out when the title is
  * too long with it, as on a song page.
  */
-export function getAuthorTitle(bookId: string, author: TAuthor): string {
+export function getAuthorTitle(bookId: string, author: TPageAuthor): string {
   const title = isPrimaryBook(bookId)
     ? translate(bookId, 'AUTHOR_PAGE.HEAD.TITLE').replaceAll('{author}', author.name)
     : getBookPageTitle(getBookDescriptionById(bookId), author.name);
@@ -35,7 +35,7 @@ export function getAuthorTitle(bookId: string, author: TAuthor): string {
  * first (the better-known ones), then the rest; inside both, the order of the
  * page.
  */
-function getSongsToName(author: TAuthor): Array<TContentItem> {
+function getSongsToName(author: TPageAuthor): Array<TAuthorItem> {
   return [
     ...author.items.filter((item) => item.audio),
     ...author.items.filter((item) => !item.audio)
@@ -52,7 +52,7 @@ function getSongsToName(author: TAuthor): Array<TContentItem> {
  * First lines, not titles: people search a song by its first line, and titles
  * repeat inside a book. The same text is in Open Graph and the JSON-LD.
  */
-export function getAuthorDescription(bookId: string, author: TAuthor): string {
+export function getAuthorDescription(bookId: string, author: TPageAuthor): string {
   const lead = translate(bookId, 'AUTHOR_PAGE.HEAD.DESCRIPTION')
     .replaceAll('{author}', author.name)
     .replaceAll('{count}', String(author.items.length));

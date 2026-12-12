@@ -44,6 +44,21 @@ export type TItemAudio = {
 /** What a row of a song list reads of an item (`LIST_ITEM_KEYS`). */
 export const LIST_ITEM_KEYS = ['audio', 'has', 'id', 'page', 'pages', 'title'] as const;
 
+/** What a row of an author page reads: it shows the first line or the title, by the sort. */
+export const AUTHOR_ITEM_KEYS = [...LIST_ITEM_KEYS, 'aliasName'] as const;
+
+/** A song of an author page in page data: only what the row and the JSON-LD read. */
+export type TAuthorItem = Pick<TContentItem, (typeof AUTHOR_ITEM_KEYS)[number]>;
+
+/** An author in page data: `TAuthor` with the songs as `TAuthorItem`. */
+export type TPageAuthor = Omit<TAuthor, 'items'> & { items: Array<TAuthorItem> };
+
+/** What a row of an audio page reads of its song: the link, the title and the page. */
+export const AUDIO_ITEM_KEYS = ['id', 'page', 'pages', 'title'] as const;
+
+/** The song of a track of an audio page in page data. */
+export type TAudioItem = Pick<TContentItem, (typeof AUDIO_ITEM_KEYS)[number]>;
+
 /**
  * A row of the contents or of the a-z list in page data: only what the row
  * shows and links to. `title` is the name the list shows (the first line in
@@ -69,6 +84,7 @@ export type TContentItem = {
   type: TItemType;      // Item kind, derived from its source folder.
   audio?: TItemAudio;   // No key for an item without audio.
   has?: { translation: false };  // Only on an item without a translation; check `has?.translation === false`.
+  lastmod?: string;     // `YYYY-MM-DD`: when the songbook last changed the item. For the sitemap; not in page data of the lists.
 };
 /**
  * What the user wants to see in the song body:

@@ -72,6 +72,7 @@ const ITEM_TYPES: { [T in TItemType]: TItemTypeDef<T> } = {
       <LdJsonPage
         bookId={route.bookId}
         bookTitle={data.book.title}
+        dateModified={data.page.meta.lastmod}
         description={head.description}
         slug={route.slug}
         title={data.page.meta.title}
@@ -115,6 +116,9 @@ export const itemRoute: TServerRoute<'item'> = {
 
     return Array.from(slugs, (slug) => ({ kind: ROUTE_KIND.ITEM, bookId, slug }));
   },
+
+  /** `meta.lastmod` of the song or page file, as the contents item has it. */
+  lastModified: ({ bookId, slug }) => getContentItemBySlug(bookId, slug)?.lastmod,
 
   async load(route, book) {
     const item = getContentItemBySlug(route.bookId, route.slug);

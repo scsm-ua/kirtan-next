@@ -35,7 +35,9 @@ type Props = {
  * and the breadcrumb are those of the canonical book of the song. The name is
  * the plain song title; the first lines and the spellings without diacritics
  * are its other names. The composer is the `Person` of the author page, when
- * the author has a page.
+ * the author has a page. The page has `dateModified` when the song file has
+ * `meta.lastmod`: the date of this text, also when the canonical page is in
+ * another book.
  */
 function LdJsonSong({ bookId, bookTitle, slug, song }: Props) {
   // BCP-47 code (ua → uk).
@@ -49,6 +51,7 @@ function LdJsonSong({ bookId, bookTitle, slug, song }: Props) {
   const person = author && getAuthorPerson(bookId, canonicalBookId, author);
   const name = getSongTitle(song);
   const description = getDescription(song, bookId, bookTitle, getSongType(slug));
+  const dateModified = song.meta?.lastmod;
 
   // The same song in the other languages: the hreflang targets of the song.
   const workTranslation = Object.entries(getSongBooksByLocale(slug))
@@ -133,6 +136,7 @@ function LdJsonSong({ bookId, bookTitle, slug, song }: Props) {
         name,
         inLanguage: locale,
         description,
+        ...(dateModified && { dateModified }),
         breadcrumb: {
           '@id': url + '#breadcrumb'
         },

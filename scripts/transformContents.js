@@ -352,7 +352,9 @@ function mapItem(item, song, seenSongIds) {
     // The first recording, only for a song with audio: the play button of a list row starts it.
     ...(audio ? { audio: { singer: audio.title, url: audio.embed_url } } : {}),
     // Only the rare item without a translation has the mark: check `has?.translation === false`.
-    ...(song.meta.translation === 'no' ? { has: { translation: false } } : {})
+    ...(song.meta.translation === 'no' ? { has: { translation: false } } : {}),
+    // When the songbook last changed the item; no key for a file without the date. The sitemap reads it.
+    ...(song.meta.lastmod ? { lastmod: song.meta.lastmod } : {})
   };
 }
 

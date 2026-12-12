@@ -1,4 +1,4 @@
-import type { TContentItem } from '@/types/common';
+import type { TAudioItem } from '@/types/common';
 
 /**/
 export type TSinger = {
@@ -9,7 +9,7 @@ export type TSinger = {
 
 /**/
 export type TAudioTrack = {
-  item: TContentItem;
+  item: TAudioItem;  // Only what the row reads (`AUDIO_ITEM_KEYS`).
   label: string;  // Song first line.
   order: number;  // Position in contents order.
   singerName: string;

@@ -92,6 +92,8 @@ For each songbook slug in `source/songbooks.json`:
 3. Merge the book info (`songbookInfo.js`).
 4. Generate `a-z.json`, `authors.json`, `contents.json`.
 
+A songbook can give each song and page the date of its last change: `lastmod: YYYY-MM-DD` in the front matter of the markdown file. It becomes `meta.lastmod` of the item's JSON and `lastmod` of its contents item. The site publishes it as `lastmod` of the sitemap, `dateModified` of the JSON-LD and `article:modified_time` (markdown page) or `og:updated_time` (song) of the head. An item without it gets no date, never the build date.
+
 Then the shared resources package is transformed and written to `./source/books/resources.json`, and the merged `songbooks.json` is written.
 
 **Then `validation` → `next build`.**

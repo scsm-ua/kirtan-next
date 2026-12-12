@@ -86,7 +86,11 @@ export function getPageMeta(
       canonical: path
     },
     description,
-    openGraph: getOG(bookId, description, title, path, 'article'),
+    openGraph: {
+      ...getOG(bookId, description, title, path, 'article'),
+      // `article:modified_time`, only when the page file has the date.
+      ...(page.meta.lastmod && { modifiedTime: page.meta.lastmod })
+    },
     robots: getBookRobots(bookId),
     title: fitPageTitle(title),
     twitter: getTwitter(bookId, description, title)

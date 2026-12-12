@@ -40,6 +40,13 @@ describe('getPageMeta', () => {
     expect(meta.alternates.canonical).toBe('/en/about/');
   });
 
+  it('gives the article its modified time only when the page file has a date', () => {
+    const dated = getPageMeta({ meta: { lastmod: '2026-11-26', title: 'About' }, body: 'Text.' }, { bookId: 'en', slug: 'about' });
+
+    expect(dated.openGraph).toMatchObject({ modifiedTime: '2026-11-26' });
+    expect(meta.openGraph).not.toHaveProperty('modifiedTime');
+  });
+
   it('describes the page as an article at its absolute URL', () => {
     expect(meta.openGraph).toMatchObject({
       title: `About – ${bookName}`,

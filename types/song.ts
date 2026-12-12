@@ -30,6 +30,8 @@ export type TSong = {
     // `1`: the song has no author; its author lines are a note, not a name.
     'no-author'?: 1;
     first_line: string;
+    // `YYYY-MM-DD`: when the songbook last changed the song. No key when the file has no date.
+    lastmod?: string;
     alt_first_lines?: string | string[];
     page?: string | string[];
     translation?: 'no';

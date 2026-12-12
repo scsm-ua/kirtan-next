@@ -57,6 +57,8 @@ Both are derived per render so individual songs/verses can override the user's c
 
 The translation block (`<VerseTranslation>`) is controlled exclusively by `showTranslation = mode === TRANSLATION || mode === ALL` and is independent of wbw mode.
 
+The translation text is dark (`VerseTranslation__paragraph--dark`) only while the word-by-word is shown: `hasWbw && wbwMode !== HIDE`. With the word-by-word hidden it has the usual lighter colour, as in a song without word-by-word.
+
 ### Verse subtitles in verse mode
 
 A verse subtitle is a heading for the verse and for the next verses up to the next subtitle. Verse mode (`VIEW_MODE.VERSE`) hides a subtitle when nothing under it is shown in that mode — for example "Commentary" or "Footnote to verse 2" over translation-only verses. `getSubtitlesWithVerses(verses, meta)` in `Verse.tsx` computes this per verse; `SongText` passes it to `Verse` as `subtitleHasVerses`. A subtitle-only verse followed by verses with text (a section heading) stays. The other view modes always show the subtitle.

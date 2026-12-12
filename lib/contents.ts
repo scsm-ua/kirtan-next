@@ -3,7 +3,7 @@ import path from 'path';
 
 import { FILES, PATH } from '@/other/constants';
 import { LIST_ITEM_KEYS } from '@/types/common';
-import type { TContentGroup, TContentItem, TListGroup, TListItem } from '@/types/common';
+import type { TContentGroup, TContentItem, TListGroup } from '@/types/common';
 
 /**/
 export function getAuthorsByBookId(bookId: string): Array<TContentGroup> {
@@ -82,17 +82,25 @@ export function getItemPages(item: TContentItem): Array<string> {
 }
 
 /**
+ * An item for the page data of a song list: only the given keys (what the rows
+ * of the list read), and no key for what the item does not have.
+ */
+export function pickItem<K extends keyof TContentItem>(
+  item: TContentItem,
+  keys: ReadonlyArray<K>
+): Pick<TContentItem, K> {
+  return Object.fromEntries(
+    keys.filter((key) => item[key] !== undefined).map((key) => [key, item[key]])
+  ) as Pick<TContentItem, K>;
+}
+
+/**
  * Groups for the page data of a song list: every item with only what its row
- * reads (`LIST_ITEM_KEYS`), and no key for what the item does not have.
+ * reads (`LIST_ITEM_KEYS`).
  */
 export function toListGroups(groups: Array<TContentGroup>): Array<TListGroup> {
   return groups.map((group) => ({
     ...group,
-    items: group.items.map(
-      (item) =>
-        Object.fromEntries(
-          LIST_ITEM_KEYS.filter((key) => item[key] !== undefined).map((key) => [key, item[key]])
-        ) as TListItem
-    )
+    items: group.items.map((item) => pickItem(item, LIST_ITEM_KEYS))
   }));
 }

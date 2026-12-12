@@ -23,8 +23,33 @@ describe('sitemap', async () => {
     expect(urls.filter((url) => !url.startsWith(ORIGIN) || !url.endsWith('/'))).toEqual([]);
   });
 
-  it('gives an entry nothing but its URL: search engines ignore priority and change frequency', () => {
-    expect(entries.filter((entry) => Object.keys(entry).join() !== 'url')).toEqual([]);
+  it('gives an entry its URL and at most the date of the last change: search engines ignore priority and change frequency', () => {
+    expect(entries.filter((entry) => !['url', 'url,lastModified'].includes(Object.keys(entry).join()))).toEqual([]);
+  });
+
+  it('dates exactly the items whose contents item has `lastmod`, with that date', () => {
+    const expected = visibleBookIds.flatMap((bookId) =>
+      // A song listed twice in the contents has one address.
+      [...new Map(getItems(bookId).map((item) => [item.id, item])).values()].flatMap((item) =>
+        item.lastmod ? [[`/${bookId}/${item.id}/`, item.lastmod]] : []
+      )
+    );
+    const dated = entries
+      .filter((entry) => entry.lastModified)
+      .map((entry) => [entry.url.slice(ORIGIN.length - 1), entry.lastModified]);
+
+    expect(dated.length).toBeGreaterThan(0);
+    expect(dated.sort()).toEqual(expected.filter(([path]) => paths.has(path)).sort());
+  });
+
+  it('gives no date to the items of a book without dates', () => {
+    const bookId = visibleBookIds.find((id) => getItems(id).every((item) => !item.lastmod));
+    // Every visible book may get dates one day.
+    if (!bookId) return;
+
+    const dated = entries.filter((entry) => entry.url.startsWith(`${ORIGIN}${bookId}/`) && entry.lastModified);
+
+    expect(dated).toEqual([]);
   });
 
   /** Items of a book that search engines should find under their own address. */

@@ -35,6 +35,16 @@ describe('LdJsonPage', () => {
     });
   });
 
+  it('dates the page and its article only when the page file has a date', () => {
+    const props = { bookId: 'ua', bookTitle: 'Book', description: 'Text', slug: 'about', title: 'About' };
+    const dated = readLdJson(LdJsonPage({ ...props, dateModified: '2026-11-26' }))['@graph'];
+
+    expect(getNode(dated, 'WebPage').dateModified).toBe('2026-11-26');
+    expect(getNode(dated, 'Article').dateModified).toBe('2026-11-26');
+    expect(getNode(graph, 'WebPage')).not.toHaveProperty('dateModified');
+    expect(getNode(graph, 'Article')).not.toHaveProperty('dateModified');
+  });
+
   it('names the book, the contents and the page in the breadcrumb', () => {
     const { itemListElement } = getNode(graph, 'BreadcrumbList') as {
       itemListElement: Array<{ name: string; item?: string }>;

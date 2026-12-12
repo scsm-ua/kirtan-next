@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'path';
 
-import { getContentsByBookId } from '@/lib/contents';
+import { getContentsByBookId, pickItem } from '@/lib/contents';
 import { compareFirstLines } from '@/scripts/compareHelpers';
 import { PATH } from '@/other/constants';
 import { sortSingers } from '@/other/sortSingers';
-import { ITEM_TYPE } from '@/types/common';
+import { AUDIO_ITEM_KEYS, ITEM_TYPE } from '@/types/common';
 
 import type { TAudioTrack, TSinger } from '@/types/audio';
 import type { TContentGroup, TContentItem } from '@/types/common';
@@ -84,7 +84,8 @@ export function getSingerTracks(bookId: string, singerId?: string): Array<TAudio
   forEachRecording(bookId, (item, audio) => {
     if (singerId && audio.personSlug !== singerId) return;
     tracks.push({
-      item,
+      // Only what the row reads, as in the contents and the a-z list.
+      item: pickItem(item, AUDIO_ITEM_KEYS),
       label: item.aliasName || item.title,
       order: tracks.length,
       singerName: audio.title,

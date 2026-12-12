@@ -29,6 +29,12 @@ import type { TSong } from '@/types/song';
  * shared title (`og:title`) its title and author. The canonical (and `og:url`)
  * is the page of the canonical book of the song (`canonical_to`), normally the
  * page itself.
+ *
+ * `og:updated_time` is `meta.lastmod` of the song file, when it has one: the
+ * date of this text, also on a page whose canonical is in another book. It goes
+ * through `other`, so the tag is `<meta name="og:updated_time">`: the Open
+ * Graph metadata of Next has no field for it, and `music.song` has no date
+ * property of its own (a markdown page has `article:modified_time`).
  */
 export async function getSongMeta(
   song: TSong,
@@ -40,6 +46,7 @@ export async function getSongMeta(
   const description = getDescription(song, bookId, booksMap[bookId]?.title ?? '', getSongType(slug));
   const canonical = getSongPath(getCanonicalBookId(bookId, slug), slug);
   const languages = getLanguages(bookId, slug);
+  const lastmod = song.meta?.lastmod;
 
   const author = getSongAuthor(song);
   const authors = author ? [{ name: author }] : void 0;
@@ -56,7 +63,8 @@ export async function getSongMeta(
     openGraph: getOG(bookId, description, title, canonical, 'music.song'),
     robots: getBookRobots(bookId),
     title: getSongTitleTag(song, getTitleSuffix(bookId)),
-    twitter: getTwitter(bookId, description, title)
+    twitter: getTwitter(bookId, description, title),
+    ...(lastmod && { other: { 'og:updated_time': lastmod } })
   } as Metadata;
 }
 

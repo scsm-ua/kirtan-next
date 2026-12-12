@@ -19,6 +19,11 @@ import type { TAuthor } from '@/types/common';
 vi.stubEnv('NODE_ENV', 'production');
 afterAll(() => vi.unstubAllEnvs());
 
+/** What a song of an author page has in page data: the keys the page reads. No `lastmod`. */
+const ITEM_KEYS = ['aliasName', 'audio', 'has', 'id', 'page', 'pages', 'title'];
+const toPageItems = (items: Array<object>) =>
+  items.map((item) => Object.fromEntries(Object.entries(item).filter(([key]) => ITEM_KEYS.includes(key))));
+
 const BOOK_IDS = getBookIds();
 const AUTHORS_BOOK = BOOK_IDS.find((bookId) => getAuthorIds(bookId).length > 0);
 const WITH_PAGES = BOOK_IDS.filter((bookId) => !getBooksMap()[bookId].no_authors_page);
@@ -41,9 +46,11 @@ describe.each(BOOK_IDS)('author routes of %s', (bookId) => {
     for (const route of routes) {
       const page = await loadPage(route, 'author');
 
-      const author = getBookAuthor(bookId, route.authorId);
+      const source = getBookAuthor(bookId, route.authorId);
+      const author = { ...source, items: toPageItems(source.items) };
 
       expect(page.data, route.authorId).toEqual({ author, book: getBookFields(bookId, ['slug', 'subtitle', 'title']) });
+      expect(JSON.stringify(page.data), route.authorId).not.toContain('"lastmod"');
       expect(page.data.author.items.length, route.authorId).toBeGreaterThan(0);
       expect(page.head, route.authorId).toMatchObject({ canonical: `/${bookId}/authors/${route.authorId}/` });
     }
@@ -62,7 +69,7 @@ describe.each(WITH_PAGES)('the songs without an author of %s', (bookId) => {
 
   it('are the songs of an author named "Unknown author"', async () => {
     const page = await loadPage(route, 'author');
-    const author = { id: 'unknown', items: noAuthor, name: translate(bookId, 'AUTHORS_PAGE.UNKNOWN_AUTHOR') };
+    const author = { id: 'unknown', items: toPageItems(noAuthor), name: translate(bookId, 'AUTHORS_PAGE.UNKNOWN_AUTHOR') };
 
     expect(page.data).toEqual({ author, book: getBookFields(bookId, ['slug', 'subtitle', 'title']) });
     expect(author.name).toBeTruthy();
