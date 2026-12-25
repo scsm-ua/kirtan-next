@@ -27,7 +27,7 @@ describe('sitemap', async () => {
     expect(entries.filter((entry) => !['url', 'url,lastModified'].includes(Object.keys(entry).join()))).toEqual([]);
   });
 
-  it('dates exactly the items whose contents item has `lastmod`, with that date', () => {
+  it('dates exactly the items whose contents item has `lastmod`, with that date', ({ skip }) => {
     const expected = visibleBookIds.flatMap((bookId) =>
       // A song listed twice in the contents has one address.
       [...new Map(getItems(bookId).map((item) => [item.id, item])).values()].flatMap((item) =>
@@ -38,8 +38,9 @@ describe('sitemap', async () => {
       .filter((entry) => entry.lastModified)
       .map((entry) => [entry.url.slice(ORIGIN.length - 1), entry.lastModified]);
 
-    expect(dated.length).toBeGreaterThan(0);
     expect(dated.sort()).toEqual(expected.filter(([path]) => paths.has(path)).sort());
+    // Without a dated item only "no date without `lastmod`" was checked: skipped, not passed.
+    if (!dated.length) skip('no item with `lastmod` in any visible book');
   });
 
   it('gives no date to the items of a book without dates', () => {

@@ -64,10 +64,13 @@ describe('itemRoute', () => {
     expect(await itemRoute.load(route, getBooksMap()[bookId])).toBeNull();
   });
 
-  it('keeps `meta.lastmod` in the page data of a song and of a markdown page', async () => {
+  it('keeps `meta.lastmod` in the page data of a song and of a markdown page', async ({ skip }) => {
     const dated = getBookIds()
       .flatMap((bookId) => getItems(bookId).map((item) => ({ bookId, item })))
       .filter(({ item }) => item.lastmod);
+    // The songbooks may not have dates yet: nothing to check then, skipped, not passed.
+    if (!dated.length) skip('no item with `lastmod` in any book');
+
     const song = dated.find(({ item }) => item.type === 'song');
     const markdown = dated.find(({ item }) => item.type === 'page');
 
@@ -84,14 +87,15 @@ describe('itemRoute', () => {
     );
   });
 
-  it('gives the sitemap `lastmod` of the contents item, and nothing for an item without it', () => {
+  it('gives the sitemap `lastmod` of the contents item, and nothing for an item without it', ({ skip }) => {
     const items = getBookIds().flatMap((bookId) => getItems(bookId).map((item) => ({ bookId, item })));
     const wrong = items.filter(
       ({ bookId, item }) => itemRoute.lastModified({ kind: 'item', bookId, slug: item.id }) !== item.lastmod
     );
 
     expect(wrong).toEqual([]);
-    expect(items.some(({ item }) => item.lastmod)).toBe(true);
+    // Without a dated item only the half "nothing for an item without it" was checked: skipped, not passed.
+    if (!items.some(({ item }) => item.lastmod)) skip('no item with `lastmod` in any book');
   });
 
   it('gives a song the JSON-LD of songs', async () => {

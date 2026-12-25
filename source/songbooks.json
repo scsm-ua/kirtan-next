@@ -36,7 +36,7 @@
     "locale": "lv-LV"
   },
   "ua": {
-    "repository": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ua.git",
+    "repository": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ua.git#feature/lastmod",
     "locale": "uk-UA"
   },
   "en-2022": {
