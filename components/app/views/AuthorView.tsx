@@ -14,7 +14,7 @@ import { compareFirstLines } from '@/scripts/compareHelpers';
 
 import type { TViewProps } from '@/components/app/views/types';
 import type { TRowTrack } from '@/components/contents/getRowTracks';
-import type { TContentItem } from '@/types/common';
+import type { TAuthorItem } from '@/types/common';
 
 /** What the page of the playing playlist looked like (`PlayerManager.getPlaylistView`). */
 type TAuthorPageView = { byTitle: boolean };
@@ -81,7 +81,7 @@ function AuthorView({ extras, page }: TViewProps<'author'>) {
 }
 
 /** Stable: songs with one title keep the order by first line. */
-function sortByTitle(items: Array<TContentItem>): Array<TContentItem> {
+function sortByTitle(items: Array<TAuthorItem>): Array<TAuthorItem> {
   return [...items].sort((a, b) => compareFirstLines(a.title, b.title));
 }
 

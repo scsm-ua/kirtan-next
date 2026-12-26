@@ -56,9 +56,17 @@ describe.each(getBookIds())('audio of %s', (bookId) => {
   });
 
   it('labels a track with the first line of its song', () => {
-    const wrong = tracks.filter((track) => track.label !== (track.item.aliasName || track.item.title));
+    const firstLines = new Map(getItems(bookId).map((item) => [item.id, item.aliasName || item.title]));
+    const wrong = tracks.filter((track) => track.label !== firstLines.get(track.item.id));
 
     expect(wrong.map((track) => track.item.id)).toEqual([]);
+  });
+
+  it('gives a track only what its row reads of the song: no `lastmod`', () => {
+    const allowed = ['id', 'page', 'pages', 'title'];
+    const extra = tracks.flatMap((track) => Object.keys(track.item).filter((key) => !allowed.includes(key)));
+
+    expect([...new Set(extra)]).toEqual([]);
   });
 
   it('gives every singer a playlist of its own recordings', () => {

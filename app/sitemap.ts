@@ -14,13 +14,24 @@ export const dynamic = 'force-static';
 /**
  * Only indexable pages that are their own canonical: every page of the visible
  * books whose route object says `sitemap`, in the order of the URL table.
+ * An entry has `lastModified` only when its route object knows the date.
  */
 async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return getBookIdList()
     .filter((bookId) => !isHiddenBook(bookId))
     .flatMap((bookId) => listRoutes(bookId))
     .filter(isInSitemap)
-    .map((route) => ({ url: getAbsoluteUrl(getRoutePath(route)) })); // Paths end with `/` to prevent redirects.
+    .map(getEntry);
+}
+
+/**/
+function getEntry<K extends TRouteKind>(route: TRouteOf<K>): MetadataRoute.Sitemap[number] {
+  const lastModified = (SERVER_ROUTES[route.kind] as unknown as TServerRoute<K>).lastModified?.(route);
+
+  return {
+    url: getAbsoluteUrl(getRoutePath(route)), // Paths end with `/` to prevent redirects.
+    ...(lastModified && { lastModified })
+  };
 }
 
 /**/

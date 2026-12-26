@@ -11,7 +11,7 @@ import { loadPage } from '@/tests/helpers/pageData';
 import { fakeAllSources } from '@/tests/helpers/player';
 import { closePlayerPage } from '@/tests/helpers/playerPage';
 
-import type { TContentItem } from '@/types/common';
+import type { TAuthorItem } from '@/types/common';
 
 // The connectivity probe has no server to answer it in a test.
 vi.mock('@/other/hooks/useIsOnline', () => ({ useIsOnline: vi.fn(() => true) }));
@@ -25,7 +25,7 @@ afterEach(closePlayerPage);
 const bookIds = getBookIds().filter((bookId) => getAuthorIds(bookId).length > 0);
 
 /** The songs of every author of a book: the lists of all its author pages. */
-const lists = new Map<string, TContentItem[][]>();
+const lists = new Map<string, TAuthorItem[][]>();
 
 beforeAll(async () => {
   for (const bookId of bookIds) {
@@ -36,7 +36,7 @@ beforeAll(async () => {
   }
 });
 
-const firstLineOf = (item: TContentItem) => item.aliasName || item.title;
+const firstLineOf = (item: TAuthorItem) => item.aliasName || item.title;
 
 describe.each(bookIds)('AuthorSongs of %s', (bookId) => {
   const songs = () => lists.get(bookId).flat();

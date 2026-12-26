@@ -82,8 +82,25 @@ describe('sitemap.xml', () => {
     expect(noindex).toEqual([]);
   });
 
-  it('has only addresses: no priority and no change frequency', () => {
+  it('has no priority and no change frequency', () => {
     expect(sitemap).not.toMatch(/<priority>|<changefreq>/);
+  });
+
+  it('gives `lastmod` to exactly the items whose contents item has it, with that date', () => {
+    const dated = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>\s*<lastmod>([^<]*)<\/lastmod>/g)].map(
+      (match) => [match[1], match[2]]
+    );
+    const expected = getBookIds().flatMap((bookId) =>
+      // A song listed twice in the contents has one address.
+      [...new Map(getItems(bookId).map((item) => [item.id, item])).values()].flatMap((item) => {
+        const url = `${ORIGIN}/${bookId}/${item.id}/`;
+
+        return item.lastmod && urls.includes(url) ? [[url, item.lastmod]] : [];
+      })
+    );
+
+    expect(dated.length).toBe([...sitemap.matchAll(/<lastmod>/g)].length);
+    expect(dated.sort()).toEqual(expected.sort());
   });
 
 });

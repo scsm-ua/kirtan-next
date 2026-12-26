@@ -170,6 +170,22 @@ describe('LdJsonSong', () => {
     expect(itemListElement[1].item).toBe(getAbsoluteUrl(`/${target}/contents/`));
   });
 
+  it('dates the page with `meta.lastmod` of the song file, also when the canonical page is in another book', async () => {
+    for (const name of ['in-one-book', 'canonical-in-another-book'] as const) {
+      const { data, route } = await loadSongPage(name);
+      const { bookId, slug } = route;
+      // The date of the test, not of the book: `undefined` is a file without the date.
+      const render = (lastmod?: string) => {
+        const song = { ...data.song, meta: { ...data.song.meta, lastmod } };
+
+        return getNode(readLdJson(LdJsonSong({ bookId, bookTitle: data.book.title, slug, song }))['@graph'], 'WebPage');
+      };
+
+      expect(render('2026-11-18').dateModified, name).toBe('2026-11-18');
+      expect(render(), name).not.toHaveProperty('dateModified');
+    }
+  });
+
   it('adds the first line as another name of the song', async () => {
     const { graph, song } = await load('alt-first-lines');
     const { alternateName } = getNode(graph, 'MusicComposition') as { alternateName: string[] };

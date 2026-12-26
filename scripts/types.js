@@ -31,6 +31,7 @@
  * @property {string} first_line
  * @property {string | Array<string>} [alt_first_lines]
  * @property {number | string | Array<number>} page
+ * @property {string} [lastmod] - `YYYY-MM-DD`: when the songbook last changed the item.
  * @property {'no'} [translation]
  */
 
@@ -60,6 +61,7 @@
  * @property {'song' | 'page'} type - item kind, derived from its source folder.
  * @property {{ singer: string, url: string }} [audio] - the first recording; no key for an item without audio.
  * @property {{ translation: false }} [has] - only on an item without a translation.
+ * @property {string} [lastmod] - `YYYY-MM-DD`, from the meta of the item's file; no key without the date.
  */
 
 /**

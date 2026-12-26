@@ -32,6 +32,12 @@ export type TLoaded<K extends TRouteKind> =
 export type TServerRoute<K extends TRouteKind> = {
   /** JSON-LD of the static HTML. */
   jsonLd?(page: TPageDataOfRoute<K>): ReactNode;
+  /**
+   * When the content of the page last changed (`YYYY-MM-DD`), for `lastmod` of
+   * the sitemap: a date the songbook gives, never the build date. Nothing when
+   * unknown.
+   */
+  lastModified?(route: TRouteOf<K>): string | undefined;
   /** Routes of this kind the book has; empty when it has none. The only "exists" rule. */
   list(bookId: string): Array<TRouteOf<K>>;
   /** Kind and data of the page, or `null` when the route has no page. */

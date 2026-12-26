@@ -2,14 +2,14 @@ import './AuthorSongs.scss';
 import ContentItem from '@/components/contents/ContentItem';
 
 import type { TRowTrack } from '@/components/contents/getRowTracks';
-import type { TContentItem, TListItem } from '@/types/common';
+import type { TAuthorItem, TListItem } from '@/types/common';
 
 /**/
 type Props = {
   bookId: string;
   /** The list is sorted by title: a row shows the title. */
   byTitle?: boolean;
-  items: Array<TContentItem>;
+  items: Array<TAuthorItem>;
   /** Recordings of the songs, by song slug: these rows get a play button. */
   rowTracks?: Map<string, TRowTrack>;
 };
@@ -37,7 +37,7 @@ function AuthorSongs({ bookId, byTitle = false, items, rowTracks }: Props) {
 }
 
 /** Page data keeps the title and the first line as they are: the head and JSON-LD read them. */
-function byFirstLine(item: TContentItem): TListItem {
+function byFirstLine(item: TAuthorItem): TListItem {
   return { ...item, title: item.aliasName || item.title };
 }
 

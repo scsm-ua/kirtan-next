@@ -1,9 +1,8 @@
 # inbox
 
-- cache info: reaplace texts to pages (first row)
+- getContentItemBySlug slow search
 
-- https://kirtan.site/es/chaudda-shiata-sata-shiake-masa-je-phalgun/
-  - do not make translation dark grey, when word by word is hidden
+- review text mode selector as toggles
 
 - review all singers seltctor UI
 
@@ -68,8 +67,6 @@ learn mode
 # UI
 
 # Songbooks MD
-
-- lastmod
 
 ## About
 

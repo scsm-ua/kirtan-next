@@ -40,8 +40,14 @@ registries branches on `ITEM_TYPE`.
 ## Data shape
 
 - Source lives in `source/books/<bookId>/pages/<slug>.json` with shape
-  `{ meta: { page?, title }, body }` (`TPage` in `types/page.ts`). **`meta.title`
+  `{ meta: { lastmod?, page?, title }, body }` (`TPage` in `types/page.ts`). **`meta.title`
   is mandatory** — it drives the header and document metadata.
+- `meta.lastmod` (`YYYY-MM-DD`, also in a song file) is when the songbook last
+  changed the item: `lastmod: …` in the front matter of its markdown file. The
+  pipeline copies it to the contents item (`lastmod`, no key without the
+  date), where the sitemap reads it. It stays in the page data of the item, so
+  the head and the JSON-LD read it there. An item without it has no date
+  anywhere, never the build date.
 - The **slug is the filename** without `.json` (same rule as songs).
 - `body` is markdown (headings, lists, blockquotes, images, `\` hard breaks,
   4-space code blocks).
@@ -82,7 +88,9 @@ registries branches on `ITEM_TYPE`.
     block that ends without punctuation. A page without text is described by
     its title.
   - **JSON-LD** (`LdJsonPage`): `WebPage` and `Article` carry the description
-    of the head (`head.description` of the page data).
+    of the head (`head.description` of the page data), and `dateModified` when
+    the page has `meta.lastmod`.
+  - **`article:modified_time`** = `meta.lastmod`, when the page has it.
 - The song implementation is `lib/content/song/meta.ts`, with the name helpers
   in `other/metadata/helpers/getSongPageTitle.ts`. Its rules:
   - **`<title>`** = `{First line} | Kirtan Site` (`getSongTitleTag`): the first
@@ -125,7 +133,13 @@ registries branches on `ITEM_TYPE`.
     the first lines and the spellings without diacritics (`getPlainSpelling`).
     `composer` and `lyricist` are the `Person` of the author page, with its
     URL, when the author has a page; otherwise the name alone. A recording
-    (`MusicRecording` under `audio`) is named `{title} – {singer}`.
+    (`MusicRecording` under `audio`) is named `{title} – {singer}`. The
+    `WebPage` has `dateModified` when the song has `meta.lastmod`.
+  - **`og:updated_time`** = `meta.lastmod`, when the song has it: written as
+    `<meta name="og:updated_time">` through `other` of the metadata (Next has
+    no Open Graph field for it; `music.song` has no `article:modified_time`).
+    A song with its canonical in another book has the date too, in the head
+    and in the JSON-LD: it is the date of this text.
   - **Author line** (`SongHeader`): a link to the page of the author. The song
     loader puts the id of that page into the page data (`authorId` of
     `TSongData`, from `getSongAuthor` and `source/authors.json`); without an id
@@ -191,7 +205,7 @@ entry like any other page.
 - Page-number search (`lib/search.ts` `getPagesList`) already iterates every
   item's pages (`getItemPages` in `lib/contents.ts`: the `pages` list, written only for an item on
   several pages, else `page` alone), so pages appear there.
-- `app/sitemap.ts` lists every content item through the `sitemap` rule of the `item` route object, so pages are included (a markdown page is always its own canonical; a `(hidden)` item is left out).
+- `app/sitemap.ts` lists every content item through the `sitemap` rule of the `item` route object, so pages are included (a markdown page is always its own canonical; a `(hidden)` item is left out). An entry has `lastmod` when the contents item has it.
 
 ## Export (`withPages`)
 

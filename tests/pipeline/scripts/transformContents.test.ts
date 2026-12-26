@@ -195,6 +195,11 @@ describe('mapItem', () => {
     });
   });
 
+  it('takes meta.lastmod, and has no key without it', () => {
+    expect(map({ meta: { first_line: 'first line', lastmod: '2026-11-18' } })).toMatchObject({ lastmod: '2026-11-18' });
+    expect(map({ meta: { first_line: 'first line' } })).not.toHaveProperty('lastmod');
+  });
+
   it.each([
     ['the author line without meta.author', { author: ['by Author Line'], meta: {} }, 'by Author Line'],
     ['null without any author', { meta: {} }, null],

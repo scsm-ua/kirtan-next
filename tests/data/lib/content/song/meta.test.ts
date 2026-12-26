@@ -283,6 +283,20 @@ describe('getSongMeta', () => {
     }
   );
 
+  it('has `og:updated_time` for a song file with `meta.lastmod`, also when the canonical page is in another book', async () => {
+    const loadMeta = async (name: TSongCase, lastmod?: string) => {
+      const { bookId, slug } = findSong(name);
+      const song = await songHandler.load(slug, bookId);
+
+      // The date of the test, not of the book: `undefined` is a file without the date.
+      return getSongMeta({ ...song, meta: { ...song.meta, lastmod } }, { bookId, slug });
+    };
+
+    expect((await loadMeta('in-one-book', '2026-11-18')).other).toEqual({ 'og:updated_time': '2026-11-18' });
+    expect((await loadMeta('canonical-in-another-book', '2026-11-18')).other).toEqual({ 'og:updated_time': '2026-11-18' });
+    expect(await loadMeta('in-one-book')).not.toHaveProperty('other');
+  });
+
   it('describes a song by the type `source/song-types.json` gives its slug', async () => {
     const [slug] = Object.keys(songTypes['pranam-mantra']);
     const bookId = getBookIds().find((id) => hasSong(id, slug));

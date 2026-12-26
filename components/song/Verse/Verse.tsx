@@ -128,6 +128,10 @@ function Verse({
       // inline rendering.
       (wbwMode === WBW_MODE.INLINE && forceInline));
 
+  // The translation gets the dark colour only next to a shown word-by-word
+  // (classical block or Learn view); with it hidden it keeps the usual one.
+  const isWbwShown = hasWbw && wbwMode !== WBW_MODE.HIDE;
+
   const stCls = (classnames as any)(
     'Verse__subtitles',
     mode === VIEW_MODE.TRANSLATION && 'Verse__subtitles--large'
@@ -191,7 +195,7 @@ function Verse({
         <Collapse defaultOpen={showTranslation} open={showTranslation}>
           <VerseTranslation
             isWide={isWide}
-            isWBW={hasWbw}
+            isWBW={isWbwShown}
             lines={translationLines}
           />
         </Collapse>
@@ -202,7 +206,7 @@ function Verse({
           <VerseTranslation
             imagesOnly
             isWide={false}
-            isWBW={hasWbw}
+            isWBW={isWbwShown}
             lines={translationImages}
           />
         </Collapse>

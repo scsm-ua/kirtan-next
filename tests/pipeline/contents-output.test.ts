@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { BOOKS_DIR, getBookIds, getItems, readSong } from '@/tests/helpers/books';
+import { BOOKS_DIR, getBookIds, getItems, readBookFile, readSong } from '@/tests/helpers/books';
 import { findSong } from '@/tests/helpers/cases';
 
 import type { TItem, TSongFile } from '@/tests/helpers/books';
@@ -26,6 +26,21 @@ describe.each(getBookIds())('contents.json of %s', (bookId) => {
 
     expect(problems).toEqual([]);
   };
+
+  it('gives an item `meta.lastmod` of its file: a real date that is not in the future, or no key', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const problems = items.flatMap((item) => {
+      const dir = item.type === 'page' ? 'pages' : 'songs';
+      const { lastmod } = readBookFile<{ meta: { lastmod?: string } }>(bookId, `${dir}/${item.id}.json`).meta;
+      const isDate = (value: string) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && value <= today;
+
+      if (item.lastmod !== lastmod || 'lastmod' in item !== !!lastmod) return [`${bookId}/${item.id}: "${item.lastmod}", file "${lastmod}"`];
+      return lastmod && !isDate(lastmod) ? [`${bookId}/${item.id}: wrong date "${lastmod}"`] : [];
+    });
+
+    expect(problems).toEqual([]);
+  });
 
   it('has songs', () => {
     expect(songItems.length).toBeGreaterThan(0);

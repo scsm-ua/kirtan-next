@@ -1,6 +1,6 @@
 import type { TBookOf, TPageBooksMap } from '@/types/book';
 import type { TAudioTrack, TSinger } from '@/types/audio';
-import type { TAuthor, TListGroup } from '@/types/common';
+import type { TListGroup, TPageAuthor } from '@/types/common';
 import type { TRoute } from '@/other/router/routes';
 import type { TPage as TPageContent } from '@/types/page';
 import type { TPage as TSearchPage } from '@/types/search';
@@ -51,10 +51,10 @@ export type TAuthorsData = {
 /**
  * One author with the songs the book has; see `lib/authors.ts`. The songs
  * without an author are one more author, with the id `unknown` and the name
- * "Unknown author".
+ * "Unknown author". A song has only what the page reads (`AUTHOR_ITEM_KEYS`).
  */
 export type TAuthorData = {
-  author: TAuthor;
+  author: TPageAuthor;
   book: TBookOf<'HEAD'>;
 };
 

@@ -14,11 +14,11 @@ import {
   SONGBOOK_PAGE
 } from '@/other/paths';
 
-import type { TAuthor } from '@/types/common';
+import type { TPageAuthor } from '@/types/common';
 
 /**/
 type Props = {
-  author: TAuthor;
+  author: TPageAuthor;
   bookId: string;
 };
 

@@ -14,6 +14,8 @@ import { translate } from '@/other/i18n';
 type Props = {
   bookId: string;
   bookTitle: string;
+  /** `meta.lastmod` of the page file (`YYYY-MM-DD`), when it has one. */
+  dateModified?: string;
   /** The description of the head. */
   description: string;
   slug: string;
@@ -22,8 +24,9 @@ type Props = {
 
 /**
  * JSON-LD for a markdown `page` item: WebPage + Article + breadcrumb.
+ * Page and article have `dateModified` when the page file has `meta.lastmod`.
  */
-function LdJsonPage({ bookId, bookTitle, description, slug, title }: Props) {
+function LdJsonPage({ bookId, bookTitle, dateModified, description, slug, title }: Props) {
   const locale = getBookLocale(bookId);
   const url = getAbsoluteUrl(getSongPath(bookId, slug));
 
@@ -38,6 +41,7 @@ function LdJsonPage({ bookId, bookTitle, description, slug, title }: Props) {
         name: title,
         inLanguage: locale,
         description,
+        ...(dateModified && { dateModified }),
         breadcrumb: {
           '@id': url + '#breadcrumb'
         },
@@ -80,6 +84,7 @@ function LdJsonPage({ bookId, bookTitle, description, slug, title }: Props) {
         description,
         url: url,
         inLanguage: locale,
+        ...(dateModified && { dateModified }),
         isPartOf: {
           '@id': SITE.ORIGIN + '#website'
         },

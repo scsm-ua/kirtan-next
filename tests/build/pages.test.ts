@@ -46,6 +46,8 @@ type TReport = {
   canonical: string;
   ogUrl: string;
   ogLocale: string;
+  articleModifiedTime: string;
+  ogUpdatedTime: string;
   robots: string;
   /** Address by `hreflang` value, `x-default` included. */
   hreflang: Record<string, string>;
@@ -97,6 +99,8 @@ function readPage(page: TPageData): TReport {
     canonical: attr(doc, 'link[rel="canonical"]', 'href'),
     ogUrl: attr(doc, 'meta[property="og:url"]', 'content'),
     ogLocale: attr(doc, 'meta[property="og:locale"]', 'content'),
+    articleModifiedTime: attr(doc, 'head meta[property="article:modified_time"]', 'content'),
+    ogUpdatedTime: attr(doc, 'head meta[name="og:updated_time"]', 'content'),
     robots: attr(doc, 'meta[name="robots"]', 'content'),
     hreflang: Object.fromEntries(
       [...doc.querySelectorAll('link[rel="alternate"][hreflang]')].map((link) => [
@@ -275,6 +279,28 @@ describe.each(getBookIds())('HTML pages of %s', (bookId) => {
     checkPages(({ page, canonical, ogUrl }) => {
       const expected = ORIGIN + page.head.canonical;
       return (canonical !== expected || ogUrl !== expected) && `canonical "${canonical}", og:url "${ogUrl}"`;
+    });
+  });
+
+  it('have `lastmod` in the page data of a song and of a markdown page only: the lists do not read it', () => {
+    checkPages(
+      ({ page }) => page.kind !== 'song' && page.kind !== 'page' && JSON.stringify(page).includes('"lastmod"') && 'has "lastmod"'
+    );
+  });
+
+  it('give `article:modified_time` to a markdown page that has `meta.lastmod`, and to no other page', () => {
+    checkPages(({ page, articleModifiedTime }) => {
+      const expected = (page.kind === 'page' && page.data.page.meta.lastmod) || '';
+
+      return articleModifiedTime !== expected && `article:modified_time "${articleModifiedTime}", expected "${expected}"`;
+    });
+  });
+
+  it('give `og:updated_time` to a song that has `meta.lastmod`, and to no other page', () => {
+    checkPages(({ page, ogUpdatedTime }) => {
+      const expected = (page.kind === 'song' && page.data.song.meta.lastmod) || '';
+
+      return ogUpdatedTime !== expected && `og:updated_time "${ogUpdatedTime}", expected "${expected}"`;
     });
   });
 
