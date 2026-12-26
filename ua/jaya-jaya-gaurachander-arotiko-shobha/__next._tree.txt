@@ -8,4 +8,4 @@
 :HL["/_next/static/css/bdd96762ec63fcba.css","style"]
 :HL["/_next/static/css/293051b01c906437.css","style"]
 :HL["/_next/static/css/c9bc6c1c9710470b.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"bookId","param":{"type":"d","key":"ua","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"jaya-jaya-gaurachander-arotiko-shobha","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"oGebmind2rBkQIM_W7J77"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"bookId","param":{"type":"d","key":"ua","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"jaya-jaya-gaurachander-arotiko-shobha","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"g4p9EM5SKjNyjoGGky47f"}
